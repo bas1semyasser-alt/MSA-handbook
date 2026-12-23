@@ -1,10 +1,9 @@
-    import re
+import re
 from io import BytesIO
 from pypdf import PdfReader
 from google import genai
 from google.genai import types
 
-# Model name kept in ONE place at the top of the file (used as preferred default)
 MODEL_NAME = "gemini-2.0-flash"
 
 SYSTEM_INSTRUCTION = """You are the Handbook Assistant for the Faculty of Management Sciences (Business Major) at MSA University.
@@ -20,10 +19,6 @@ Your strict rules:
 
 
 def extract_pdf_text(pdf_source) -> tuple[str, int, bool]:
-    """
-    Reads a PDF page by page and labels each page as [Page N].
-    Returns: (full_text, page_count, has_extractable_text)
-    """
     if isinstance(pdf_source, (bytes, bytearray)):
         reader = PdfReader(BytesIO(pdf_source))
     else:
@@ -45,7 +40,6 @@ def extract_pdf_text(pdf_source) -> tuple[str, int, bool]:
 
 
 def extract_cited_pages(answer_text: str) -> list[int]:
-    """Automatically detects page citations like (Page 4), [Page 4], or صفحة 4."""
     patterns = [
         r"\(Page\s+(\d+)\)",
         r"\[Page\s+(\d+)\]",
@@ -61,7 +55,6 @@ def extract_cited_pages(answer_text: str) -> list[int]:
 
 
 def _get_available_models(client: genai.Client, preferred: str) -> list[str]:
-    """Queries Google for models actually available for this API key."""
     discovered = []
     try:
         for m in client.models.list():
@@ -73,12 +66,10 @@ def _get_available_models(client: genai.Client, preferred: str) -> list[str]:
     except Exception:
         pass
 
-    # Prioritize flash models first, then whatever else is available
     flash_models = [n for n in discovered if "flash" in n.lower()]
     other_models = [n for n in discovered if "flash" not in n.lower()]
 
     ordered = [preferred] + flash_models + other_models
-    # Remove duplicates while preserving order
     seen = set()
     result = []
     for n in ordered:
@@ -95,14 +86,9 @@ def ask_handbook(
     history: list[dict] | None = None,
     model_name: str = MODEL_NAME,
 ) -> str:
-    """
-    Sends the handbook text, last 4 Q/A pairs, and current question to Gemini.
-    Automatically discovers and tries available models for the given API key.
-    """
     client = genai.Client(api_key=api_key)
 
     contents = []
-    # Short conversation memory: last 4 question/answer pairs (up to 8 messages)
     if history:
         recent_history = history[-8:]
         for msg in recent_history:
