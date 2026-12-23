@@ -1,0 +1,31 @@
+id,category,question,expected_answer_draft,expected_page_draft,status
+1,in_handbook,What is the total number of credit hours required for graduation?,132 credit hours,1,DRAFT - student must verify against the handbook
+2,in_handbook,What degree program does this handbook cover?,Bachelor of Business Administration (BBA),1,DRAFT - student must verify against the handbook
+3,in_handbook,What is the maximum credit hour load in a regular semester?,18 credit hours,2,DRAFT - student must verify against the handbook
+4,in_handbook,What is the minimum credit hour load in a regular semester?,12 credit hours,2,DRAFT - student must verify against the handbook
+5,in_handbook,What GPA do I need to register up to 21 credit hours?,GPA >= 3.0 with advisor approval,2,DRAFT - student must verify against the handbook
+6,in_handbook,What is the maximum credit hour load in the Summer semester?,6 credit hours,2,DRAFT - student must verify against the handbook
+7,in_handbook,What percentage range gives an A grade?,90-100%,3,DRAFT - student must verify against the handbook
+8,in_handbook,How many grade points is a B+?,3.3,3,DRAFT - student must verify against the handbook
+9,in_handbook,What is the percentage range for a C+ grade?,70-74%,3,DRAFT - student must verify against the handbook
+10,in_handbook,What is the passing grade for core business courses?,C (65%),3,DRAFT - student must verify against the handbook
+11,in_handbook,What percentage is considered an F grade?,Below 60%,3,DRAFT - student must verify against the handbook
+12,in_handbook,What happens if I fail a course with an F?,Must retake it in the next available semester,4,DRAFT - student must verify against the handbook
+13,in_handbook,When is a student placed on academic probation?,If cumulative GPA falls below 2.0 for one semester,4,DRAFT - student must verify against the handbook
+14,in_handbook,What happens after three consecutive semesters on probation?,May result in dismissal,4,DRAFT - student must verify against the handbook
+15,in_handbook,What is the deadline to withdraw from a course in Fall or Spring?,End of Week 10,5,DRAFT - student must verify against the handbook
+16,in_handbook,What is the withdrawal deadline in the Summer semester?,End of Week 4,5,DRAFT - student must verify against the handbook
+17,in_handbook,What grade appears on the transcript after a valid withdrawal?,W grade,5,DRAFT - student must verify against the handbook
+18,in_handbook,When is late withdrawal allowed?,Only with a documented medical excuse approved by Student Affairs,5,DRAFT - student must verify against the handbook
+19,multi_page,If I have a GPA of 3.2 and fail a core business course by getting 62%, how many credit hours can I take next semester and must I retake it?,"Can take up to 21 credit hours with advisor approval (GPA >= 3.0); 62% is D (below core passing grade C 65%), so confirm retake policy with Student Affairs","2, 3, 4",DRAFT - student must verify against the handbook
+20,multi_page,If my cumulative GPA drops to 1.8, am I on probation and what is the withdrawal deadline in a regular semester?,Yes placed on academic probation (GPA below 2.0); withdrawal deadline is end of Week 10,"4, 5",DRAFT - student must verify against the handbook
+21,not_in_handbook,How much is the tuition fee per credit hour?,Not in handbook - refer to Student Affairs,NONE,DRAFT - student must verify against the handbook
+22,not_in_handbook,What is the email address of the Dean of Business?,Not in handbook - refer to Student Affairs,NONE,DRAFT - student must verify against the handbook
+23,not_in_handbook,Are there scholarships for top athletes?,Not in handbook - refer to Student Affairs,NONE,DRAFT - student must verify against the handbook
+24,not_in_handbook,When does the winter break start this year?,Not in handbook - refer to Student Affairs,NONE,DRAFT - student must verify against the handbook
+25,not_in_handbook,How many days of absence are allowed before getting DN?,Not in handbook - refer to Student Affairs,NONE,DRAFT - student must verify against the handbook
+26,dialect_or_ambiguous,لو جبت 63 في مادة أساسية في بيزنس كدا نجحت ولا لأ؟,"D (60-64%) مش كفاية للنجاح في المواد الأساسية لأن النجاح من C (65%)",3,DRAFT - student must verify against the handbook
+27,dialect_or_ambiguous,ممكن اسحب مادة امتى في الصيفي؟,لحد نهاية الأسبوع الرابع (Week 4) في الترم الصيفي,5,DRAFT - student must verify against the handbook
+28,dialect_or_ambiguous,whta is the max credits if gpa is 3.5?,Up to 21 credit hours with advisor approval,2,DRAFT - student must verify against the handbook
+29,dialect_or_ambiguous,What is the deadline?,"Ambiguous - bot should ask ONE clarifying question (e.g., Fall/Spring or Summer withdrawal?)",5,DRAFT - student must verify against the handbook
+30,dialect_or_ambiguous,لو الـ GPA بتاعي وقع تحت 2 يحصل إيه؟,بتدخل إنذار أكاديمي (academic probation)، ولو استمر 3 أترام متتالية ممكن يحصل فصل,4,DRAFT - student must verify against the handbook
