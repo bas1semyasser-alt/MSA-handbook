@@ -112,48 +112,4 @@ if prompt := st.chat_input("Ask a question about the handbook (English or Arabic
         )
         st.stop()
 
-    st.session_state.messages.append({"role": "user", "content": prompt})
-    with st.chat_message("user"):
-        render_message_text(prompt)
-
-    with st.chat_message("assistant"):
-        with st.spinner("Searching handbook..."):
-            try:
-                answer = ask_handbook(
-                    api_key=api_key,
-                    handbook_text=handbook_text,
-                    question=prompt,
-                    history=st.session_state.messages[:-1],
-                    model_name=MODEL_NAME,
-                )
-                render_message_text(answer)
-                st.session_state.messages.append({"role": "assistant", "content": answer})
-                st.session_state.test_log.append(
-                    {"question": prompt, "answer": answer}
-                )
-            except Exception as e:
-                err_msg = str(e).lower()
-                if "api key" in err_msg or "unauthorized" in err_msg or "401" in err_msg:
-                    st.error("Invalid API key configured on the server.")
-                elif "quota" in err_msg or "429" in err_msg or "rate" in err_msg:
-                    st.error(f"Rate limit details: {e}")
-                elif "not found" in err_msg or "model" in err_msg:
-                    st.error(
-                        f"Model '{MODEL_NAME}' is currently unavailable. "
-                        f"Details: {e}"
-                    )
-                else:
-                    st.error(f"Something went wrong: {e}")
-
-# --- Download Test Log Button (in sidebar) ---
-with st.sidebar:
-    st.divider()
-    if st.session_state.test_log:
-        csv_buffer = io.StringIO()
-        writer = csv.DictWriter(csv_buffer, fieldnames=["question", "answer"])
-        writer.writeheader()
-        writer.writerows(st.session_state.test_log)
-        st.download_button(
-            label="Download test log (CSV)",
-            data=csv_buffer.getvalue().encode("utf-8-sig"),
-            file_
+    st.session_state.messages.append({"role": "user", "
