@@ -1,17 +1,11 @@
-import re
+    import re
 from io import BytesIO
 from pypdf import PdfReader
 from google import genai
 from google.genai import types
 
-# Model name kept in ONE place at the top of the file, with fallback models
-MODEL_NAME = "gemini-2.5-flash"
-FALLBACK_MODELS = [
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
-    "gemini-2.0-flash",
-    "gemini-flash-latest",
-]
+# Model name kept in ONE place at the top of the file (used as preferred default)
+MODEL_NAME = "gemini-2.0-flash"
 
 SYSTEM_INSTRUCTION = """You are the Handbook Assistant for the Faculty of Management Sciences (Business Major) at MSA University.
 Your strict rules:
@@ -66,6 +60,34 @@ def extract_cited_pages(answer_text: str) -> list[int]:
     return sorted(found)
 
 
+def _get_available_models(client: genai.Client, preferred: str) -> list[str]:
+    """Queries Google for models actually available for this API key."""
+    discovered = []
+    try:
+        for m in client.models.list():
+            actions = m.supported_actions or []
+            if "generateContent" in actions and m.name:
+                name = m.name.replace("models/", "")
+                if "gemini" in name.lower():
+                    discovered.append(name)
+    except Exception:
+        pass
+
+    # Prioritize flash models first, then whatever else is available
+    flash_models = [n for n in discovered if "flash" in n.lower()]
+    other_models = [n for n in discovered if "flash" not in n.lower()]
+
+    ordered = [preferred] + flash_models + other_models
+    # Remove duplicates while preserving order
+    seen = set()
+    result = []
+    for n in ordered:
+        if n not in seen:
+            seen.add(n)
+            result.append(n)
+    return result
+
+
 def ask_handbook(
     api_key: str,
     handbook_text: str,
@@ -75,7 +97,7 @@ def ask_handbook(
 ) -> str:
     """
     Sends the handbook text, last 4 Q/A pairs, and current question to Gemini.
-    Automatically tries fallback models if the primary model fails or hits a rate limit.
+    Automatically discovers and tries available models for the given API key.
     """
     client = genai.Client(api_key=api_key)
 
@@ -109,7 +131,7 @@ def ask_handbook(
     )
 
     last_error = None
-    models_to_try = [model_name] + [m for m in FALLBACK_MODELS if m != model_name]
+    models_to_try = _get_available_models(client, model_name)
 
     for current_model in models_to_try:
         try:
@@ -124,4 +146,4 @@ def ask_handbook(
             last_error = e
             continue
 
-    raise last_error if last_error else RuntimeError("No models were available.")
+    raise last_error if last_error else RuntimeError("No available Gemini models found.")
