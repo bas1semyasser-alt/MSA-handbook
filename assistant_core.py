@@ -4,8 +4,14 @@ from pypdf import PdfReader
 from google import genai
 from google.genai import types
 
-# Model name kept in ONE place at the top of the file
-MODEL_NAME = "gemini-3.8-flash"
+# Model name kept in ONE place at the top of the file, with fallback models
+MODEL_NAME = "gemini-2.5-flash"
+FALLBACK_MODELS = [
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash",
+    "gemini-flash-latest",
+]
 
 SYSTEM_INSTRUCTION = """You are the Handbook Assistant for the Faculty of Management Sciences (Business Major) at MSA University.
 Your strict rules:
@@ -69,6 +75,7 @@ def ask_handbook(
 ) -> str:
     """
     Sends the handbook text, last 4 Q/A pairs, and current question to Gemini.
+    Automatically tries fallback models if the primary model fails or hits a rate limit.
     """
     client = genai.Client(api_key=api_key)
 
@@ -101,9 +108,20 @@ def ask_handbook(
         temperature=0.1,
     )
 
-    response = client.models.generate_content(
-        model=model_name,
-        contents=contents,
-        config=config,
-    )
-    return response.text or "I could not generate a response. Please try again."
+    last_error = None
+    models_to_try = [model_name] + [m for m in FALLBACK_MODELS if m != model_name]
+
+    for current_model in models_to_try:
+        try:
+            response = client.models.generate_content(
+                model=current_model,
+                contents=contents,
+                config=config,
+            )
+            if response.text:
+                return response.text
+        except Exception as e:
+            last_error = e
+            continue
+
+    raise last_error if last_error else RuntimeError("No models were available.")
