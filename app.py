@@ -136,11 +136,11 @@ if prompt := st.chat_input("Ask a question about the handbook (English or Arabic
                 if "api key" in err_msg or "unauthorized" in err_msg or "401" in err_msg:
                     st.error("Invalid API key configured on the server.")
                 elif "quota" in err_msg or "429" in err_msg or "rate" in err_msg:
-                    st.error("Free-tier rate limit reached. Please wait a minute and try again.")
+                    st.error(f"Rate limit details: {e}")
                 elif "not found" in err_msg or "model" in err_msg:
                     st.error(
                         f"Model '{MODEL_NAME}' is currently unavailable. "
-                        "Try updating MODEL_NAME in assistant_core.py."
+                        f"Details: {e}"
                     )
                 else:
                     st.error(f"Something went wrong: {e}")
@@ -156,6 +156,4 @@ with st.sidebar:
         st.download_button(
             label="Download test log (CSV)",
             data=csv_buffer.getvalue().encode("utf-8-sig"),
-            file_name="handbook_test_log.csv",
-            mime="text/csv",
-        )
+            file_
