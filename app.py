@@ -12,7 +12,7 @@ st.set_page_config(
     layout="centered",
 )
 
-HANDBOOK_PATH = "handbook.pdf"
+DEFAULT_HANDBOOK_PATH = "handbook.pdf"
 
 
 # Helper to detect Arabic text for RTL display
@@ -43,10 +43,16 @@ def get_api_key() -> str:
 api_key = get_api_key()
 
 
-# --- Minimal Sidebar ---
+# --- Sidebar ---
 with st.sidebar:
     st.title("Handbook Assistant")
     st.caption("Faculty of Management Sciences (Business) - MSA")
+
+    uploaded_file = st.file_uploader(
+        "Upload Student Handbook (PDF)",
+        type=["pdf"],
+        help="Upload any PDF handbook to ask questions about it.",
+    )
 
     if st.button("Clear chat history"):
         st.session_state.messages = []
@@ -54,41 +60,43 @@ with st.sidebar:
         st.rerun()
 
 
-# --- Load Handbook PDF Automatically ---
+# --- Load PDF (Uploaded first, otherwise default handbook.pdf) ---
 @st.cache_data(show_spinner=False)
 def load_pdf_cached(file_bytes: bytes):
     return extract_pdf_text(file_bytes)
 
 
-if not os.path.exists(HANDBOOK_PATH):
-    st.error(
-        f"File `{HANDBOOK_PATH}` was not found next to `app.py`. "
-        "Please make sure it is named `handbook.pdf` and uploaded in the same folder."
-    )
+if uploaded_file is not None:
+    file_bytes = uploaded_file.getvalue()
+    loaded_name = uploaded_file.name
+elif os.path.exists(DEFAULT_HANDBOOK_PATH):
+    with open(DEFAULT_HANDBOOK_PATH, "rb") as f:
+        file_bytes = f.read()
+    loaded_name = DEFAULT_HANDBOOK_PATH
+else:
+    st.title("📘 Handbook Assistant")
+    st.info("Please upload a Student Handbook PDF from the left sidebar to get started.")
     st.stop()
-
-with open(HANDBOOK_PATH, "rb") as f:
-    file_bytes = f.read()
 
 handbook_text, page_count, has_text = load_pdf_cached(file_bytes)
 
 if not has_text:
     st.error(
-        f"`{HANDBOOK_PATH}` has no extractable text (it looks like scanned images)."
+        f"`{loaded_name}` has no extractable text (it looks like scanned images)."
     )
     st.stop()
 
 # Warn if text is very long
 if len(handbook_text) > 120_000:
     st.warning(
-        f"Warning: `{HANDBOOK_PATH}` is very long ({page_count} pages, "
+        f"Warning: `{loaded_name}` is very long ({page_count} pages, "
         f"{len(handbook_text):,} characters). Answers may be slower or hit rate limits."
     )
 
 # --- Main Header ---
 st.title("📘 Handbook Assistant")
 st.caption(
-    f"Loaded: **{HANDBOOK_PATH}** ({page_count} pages) | "
+    f"Loaded: **{loaded_name}** ({page_count} pages) | "
     "Note: Cited page numbers refer to the PDF page index, not printed numbers."
 )
 
